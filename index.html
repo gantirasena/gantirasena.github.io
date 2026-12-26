@@ -404,7 +404,7 @@ footer small{display:block;font-size:17px;letter-spacing:0;color:var(--mid);marg
 </div>
 
 <ul class="proof">
-  <li><b>Cut operating expenses by 34%</b> at one branch in 2025. I traced the problem to water, took it to operations and helped fix it on site.</li>
+  <li><b>Cut operating expenses by 34%</b> at one branch in 2025. It was buying water by the tanker because its own source was failing. I raised it, and helped find and install a new one.</li>
   <li><b>Saved about USD 10K a month</b> across 12 branches, with an in-house employment program I designed and led.</li>
   <li><b>Lowered the rent by 15%</b> at a key branch, by renegotiating the lease with the cost analysis on the table.</li>
 </ul>
@@ -482,7 +482,7 @@ STEPS.forEach((s) => {
   s.el = el('button', { className: 'step' });
   s.el.style.setProperty('--d', s.days);
   s.el.append(el('span', { textContent: s.name }), el('small', { textContent: s.days === 1 ? '1 day' : s.days + ' days' }));
-  s.el.onclick = () => { if (s.machine) s.given = true; else s.kept = true; month(s); if (s.machine) (STEPS.find((x) => x.machine && !x.given)?.el || $('#build')).focus({ preventScroll: true }); };
+  s.el.onclick = () => { if (s.machine) s.given = true; else s.kept = true; month(s); if (s.machine) (STEPS.find((x) => x.machine && !x.given)?.el || $('#build')).focus({ preventScroll: true }); if (!$('#build').hidden) $('#build').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); };
   strip.append(s.el);
 });
 function month(last) {
@@ -544,7 +544,7 @@ function report(cafe) {
     <svg class="chart" viewBox="0 0 ${W} ${H}">${bars}<line x1="30" x2="${W}" y1="215" y2="215" stroke="var(--line)"/></svg></div>
     <div class="why"><h4>${chosen}: profit ${Math.abs(delta(chosen)) < .3 ? 'about the same' : (delta(chosen) < 0 ? 'down ' : 'up ') + k(delta(chosen))}</h4><p>${why}</p>${ask ? `<p class="q"><b style="font-weight:600">For the meeting</b><br>${ask}</p>` : ''}</div></div>
     <p class="src">Made-up branches and made-up numbers: ${before.length + now.length} accounting rows, read in your browser. Pick another branch to see its reason.</p>`;
-  $('#next').textContent = `Load ${MONTHS[(turn + 2) % 12]}`; $('.after').hidden = turn > 2; // the other example starts in June
+  $('#next').textContent = `Load ${MONTHS[(turn + 2) % 12]}`; $('#next').hidden = turn > 2; if (turn > 2) $('.after p').textContent = 'That was the last month in this example. Each page was written from the rows.'; // the other example starts in June
   document.querySelectorAll('#page g[role=button]').forEach((g) => { const go = () => { report(g.dataset.c); $(`#page g[data-c="${g.dataset.c}"]`).focus({ preventScroll: true }); }; g.onclick = go; g.onkeydown = (e) => { if (['Enter', ' '].includes(e.key)) { e.preventDefault(); go(); } }; });
 }
 function build() {
@@ -628,8 +628,8 @@ const QS = [
       next: ['Send the notice letter before 1 November. Without it, the old rent may simply continue.', `Open with rent at 12% of sales. Today that is about ${usd(fair)} a month instead of ${usd(BOOKS['Branch A'][11][4])}.`, 'Bring this chart. It makes the case without an argument.'] }; } },
   { who: 'Business development', q: 'We found an empty shop for a fifth branch. Is it worth a visit?', cafe: 'Branch D', depts: ['dev', 'fin'], agents: ['New sites', 'Market', 'Forecast'], src: ['Ledger', 'Sales', 'Market data'], slider: true,
     trail: ['A new location. It goes to New business, with help from Finance.', 'New sites checks the shop, Market the street, Forecast the money.', 'What the four branches really sell and spend, not a guess.', 'The forecast uses only costs that are in the ledger.'],
-    a: () => { const most = Math.floor((spare('Branch D') - FIT / 24) * 10) / 10, slow = payback('Branch D'), mid = payback('Branch B'), top = payback('Branch A'), go = slow <= 24, talk = mid <= 24; const time = (m) => (m === Infinity ? 'never' : m > 60 ? 'over 5 years' : Math.ceil(m) + ' months');
-      return { head: go ? `Worth a visit at ${usd(rent)} a month. Even a slow start pays it back within two years` : talk ? `Worth a visit, but only if the rent comes down from ${usd(rent)} to ${usd(most)}` : `Skip it at ${usd(rent)} a month. ${top <= 24 ? 'Only our busiest branch' : 'No branch'} would pay it back within two years`, title: `Months to earn back the USD ${FIT}K fit-out`, rows: [['Branch D', 'our slowest'], ['Branch B', 'in the middle'], ['Branch A', 'our busiest']].map(([c, w]) => { const m = payback(c); return bar(`If it sells like ${c}, ${w}`, 0, Math.min(m, 60), time(m), m <= 24 ? 'var(--ink)' : 'var(--late)'); }), max: 60,
+    a: () => { const most = Math.floor((spare('Branch D') - FIT / 24) * 10) / 10, slow = payback('Branch D'), mid = payback('Branch B'), go = slow <= 24, talk = mid <= 24; const time = (m) => (m === Infinity ? 'never' : m > 60 ? 'over 5 years' : Math.ceil(m) + ' months');
+      return { head: go ? `Worth a visit at ${usd(rent)} a month. Even a slow start pays it back within two years` : talk ? `Worth a visit, but only if the rent comes down from ${usd(rent)} to ${usd(most)}` : `Skip it at ${usd(rent)} a month. A branch in the middle would ${mid === Infinity ? 'never pay it back' : `need ${time(mid)} to pay it back`}`, title: `Months to earn back the USD ${FIT}K fit-out`, rows: [['Branch D', 'our slowest'], ['Branch B', 'in the middle'], ['Branch A', 'our busiest']].map(([c, w]) => { const m = payback(c); return bar(`If it sells like ${c}, ${w}`, 0, Math.min(m, 60), time(m), m <= 24 ? 'var(--ink)' : 'var(--late)'); }), max: 60,
         next: go || talk ? ['Before the visit: ask for the rent in writing, and the power supply.', 'On the visit: count the people walking past between 7 and 11.'] : ['Tell the agent what rent would work, and move on to the next shop.'] }; } },
   { who: 'Anyone', q: 'Can someone send me the stock counts by Friday?', depts: [], agents: [], src: [],
     trail: ['Nothing to analyse. This is a task, so it gets logged and assigned.'],
@@ -660,7 +660,7 @@ async function askIt(q, messy) {
   say('ask', '“I ask once and get one answer.”');
   if (messy) { const f = files(q.cafe); show({ head: 'I stop here. Three files give three answers', title: `What ${q.cafe} earned in September, USD thousand`, rows: ['Sales', 'Operations', 'Finance'].map((t) => bar(`${t} file`, 0, f[t], f[t].toFixed(1), 'var(--late)')), claims: [['', 'I won’t pick one.', 'Every sentence after it would rest on a guess.']], next: ['Put the numbers in order first. Then ask me again.'] }, true); } else show(q.a());
   $('#without').hidden = !q.cafe; $('#messy').textContent = messy ? 'Ask again with clean numbers' : 'Ask again without the clean numbers';
-  $('#messynote').textContent = messy ? '' : 'Same agents, same question. Only the layer at the bottom changes.'; $('#messy').onclick = () => askIt(q, !messy); if (again && q.cafe) $('#messy').focus({ preventScroll: true });
+  $('#messynote').textContent = messy ? '' : 'Same agents, same question. Only the layer at the bottom changes.'; $('#messy').onclick = () => askIt(q, !messy); if (again && q.cafe && document.activeElement === document.body) $('#messy').focus({ preventScroll: true });
 }
 function parts(a, bare) {
   const max = a.max || Math.max(...(a.rows || []).map((r) => r.to)), rows = a.rows ? `<h4>${a.title}</h4><div class="rows">${a.rows.map((r) => `<span>${r.label}</span><i style="--l:${r.from / max * 100}%;--w:${(r.to - r.from) / max * 100}%;--c:${r.c}"></i><em>${r.text}</em>`).join('')}</div>` : '';
